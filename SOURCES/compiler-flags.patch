@@ -13,14 +13,18 @@ diff --git a/Source/ThirdParty/libsysprof-capture/CMakeLists.txt b/Source/ThirdP
 index 7ea8f0469ad7..13a9e390643a 100644
 --- a/Source/ThirdParty/libsysprof-capture/CMakeLists.txt
 +++ b/Source/ThirdParty/libsysprof-capture/CMakeLists.txt
-@@ -46,6 +46,7 @@ target_link_libraries(SysProfCapture
+@@ -44,10 +44,11 @@ target_link_libraries(SysProfCapture
+     Threads::Threads
+ )
  
  WEBKIT_ADD_TARGET_C_FLAGS(SysProfCapture
      -Wno-implicit-function-declaration
 +    -Wno-int-conversion
      -Wno-sign-compare
      -Wno-unused-parameter
+     -Wno-vla
  )
+ 
 diff --git a/Source/cmake/OptionsGTK.cmake b/Source/cmake/OptionsGTK.cmake
 index 8b33cd88f342..6b46cb3bda58 100644
 --- a/Source/cmake/OptionsGTK.cmake
@@ -62,4 +66,3 @@ index 0793c78950ba..04d215cdd62a 100644
      endif ()
 -- 
 2.55.0
-

@@ -4,18 +4,18 @@ Date: Fri, 4 Apr 2025 14:00:12 -0500
 Subject: [PATCH] Build against GStreamer 1.16
 
 ---
- .../AudioSourceProviderGStreamer.cpp          |  3 +-
- .../gstreamer/GLVideoSinkGStreamer.cpp        | 36 ++++----
- .../gstreamer/GStreamerAudioMixer.cpp         |  2 +-
- .../graphics/gstreamer/GStreamerCommon.cpp    | 82 +++++++++++++------
- .../graphics/gstreamer/GStreamerCommon.h      | 15 ++++
- .../gstreamer/MediaPlayerPrivateGStreamer.cpp | 30 +------
- .../gstreamer/VideoEncoderGStreamer.cpp       |  1 +
- .../CoordinatedPlatformLayerBufferVideo.cpp   |  5 +-
- .../gstreamer/GStreamerCodecUtilities.cpp     | 39 +++++----
- .../VideoEncoderPrivateGStreamer.cpp          | 16 ----
- Source/cmake/GStreamerChecks.cmake            |  4 +-
- 11 files changed, 119 insertions(+), 114 deletions(-)
+ .../gstreamer/AudioSourceProviderGStreamer.cpp     |    3 +
+ .../graphics/gstreamer/GLVideoSinkGStreamer.cpp    |   36 ++++-----
+ .../graphics/gstreamer/GStreamerAudioMixer.cpp     |    2 -
+ .../graphics/gstreamer/GStreamerCommon.cpp         |   80 ++++++++++++++------
+ .../platform/graphics/gstreamer/GStreamerCommon.h  |   15 ++++
+ .../gstreamer/MediaPlayerPrivateGStreamer.cpp      |   30 --------
+ .../graphics/gstreamer/VideoEncoderGStreamer.cpp   |    1 
+ .../CoordinatedPlatformLayerBufferVideo.cpp        |    5 -
+ .../platform/gstreamer/GStreamerCodecUtilities.cpp |   39 ++++++----
+ .../gstreamer/VideoEncoderPrivateGStreamer.cpp     |   16 ----
+ Source/cmake/GStreamerChecks.cmake                 |    4 +
+ 11 files changed, 117 insertions(+), 114 deletions(-)
 
 diff --git a/Source/WebCore/platform/audio/gstreamer/AudioSourceProviderGStreamer.cpp b/Source/WebCore/platform/audio/gstreamer/AudioSourceProviderGStreamer.cpp
 index 8b5c3587b04f..69ac1c2c8f60 100644
@@ -173,25 +173,15 @@ index db9e66336f35..73c9f3e76e00 100644
  }
  
  unsigned getGstPlayFlag(ASCIILiteral nick)
-@@ -876,7 +870,7 @@ GstMappedFrame::GstMappedFrame(const GRefPtr<GstSample>& sample, GstMapFlags fla
-         return;
- 
+@@ -879,6 +873,6 @@ GstMappedFrame::GstMappedFrame(const GRefPtr<GstSample>& sample, GstMapFlags fla
      gst_video_alignment_reset(&m_alignment);
--    gst_video_info_align_full(&info, &m_alignment, m_planeSizes.data());
+     std::array<size_t, GST_VIDEO_MAX_PLANES> planeSizes { };
+-    gst_video_info_align_full(&info, &m_alignment, planeSizes.data());
 +    gst_video_info_align(&info, &m_alignment);
- }
- 
- GstMappedFrame::~GstMappedFrame()
-@@ -955,6 +949,8 @@ int GstMappedFrame::planeStride(uint32_t planeIndex) const
-     return GST_VIDEO_FRAME_PLANE_STRIDE(&m_frame, planeIndex);
- }
- 
-+#define GST_VIDEO_INFO_PLANE_HEIGHT(i,p,sizes) ((i)->stride[p] == 0 ? 0 : sizes[p] / (i)->stride[p])
-+
- size_t GstMappedFrame::planeHeight(uint32_t planeIndex) const
- {
-     RELEASE_ASSERT(isValid());
-@@ -1652,6 +1648,36 @@ String gstStructureToJSONString(const GstStructure* structure)
+     std::span strides { info.stride };
+     for (unsigned i = 0; i < GST_VIDEO_INFO_N_PLANES(&info); ++i)
+         m_planeHeights[i] = strides[i] ? planeSizes[i] / strides[i] : 0;
+@@ -1652,6 +1646,36 @@ String gstStructureToJSONString(const GstStructure* structure)
      return value->toJSONString();
  }
  

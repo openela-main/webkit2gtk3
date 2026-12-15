@@ -4,63 +4,60 @@ Date: Mon, 26 Oct 2026 14:44:32 -0500
 Subject: [PATCH] Build against libsoup2
 
 ---
- Source/WTF/wtf/Platform.h                     |   4 +
- Source/WTF/wtf/PlatformEnableGlib.h           |   4 -
- Source/WebCore/platform/Soup.cmake            |   9 +-
- .../network/soup/AuthenticationChallenge.h    |   6 +
- .../soup/AuthenticationChallengeSoup.cpp      |  14 +
- .../platform/network/soup/CookieSoup.cpp      |  32 ++-
- .../platform/network/soup/GUniquePtrSoup.h    |   9 +
- .../soup/NetworkStorageSessionSoup.cpp        |  30 ++
- .../network/soup/ResourceErrorSoup.cpp        |  17 +-
- .../platform/network/soup/ResourceRequest.h   |   4 +
- .../network/soup/ResourceRequestSoup.cpp      |  48 ++++
- .../network/soup/ResourceResponseSoup.cpp     |   3 +
- .../network/soup/SoupNetworkSession.cpp       |  29 ++
- .../platform/network/soup/SoupVersioning.h    | 169 ++++++++++++
- .../WebCore/platform/network/soup/URLSoup.cpp |  32 +++
- .../WebCore/platform/network/soup/URLSoup.h   |   5 +
- Source/WebDriver/PlatformGTK.cmake            |   9 +-
- Source/WebDriver/soup/HTTPServerSoup.cpp      |  20 ++
- Source/WebDriver/soup/WebSocketServerSoup.cpp |  26 ++
- .../soup/NetworkDataTaskSoup.cpp              | 260 +++++++++++++++++-
- .../NetworkProcess/soup/NetworkDataTaskSoup.h |  31 +++
- .../soup/NetworkSessionSoup.cpp               |  26 ++
- .../NetworkProcess/soup/WebSocketTaskSoup.cpp |  31 ++-
- Source/WebKit/PlatformGTK.cmake               |   5 +-
- .../glib/RemoteInspectorHTTPServer.cpp        |  13 +
- .../gtk/webkitgtk-web-process-extension.pc.in |   2 +-
- Source/WebKit/gtk/webkitgtk.pc.in             |   2 +-
- Source/cmake/FindLibSoup.cmake                |  67 +++++
- Source/cmake/FindSoup3.cmake                  | 100 -------
- Source/cmake/OptionsGTK.cmake                 |  31 ++-
- Source/cmake/WebKitFeatures.cmake             |   1 +
- Tools/MiniBrowser/gtk/CMakeLists.txt          |   7 +
- Tools/TestWebKitAPI/PlatformGTK.cmake         |   2 +
- .../WKWebView/glib/TestAuthentication.cpp     |  45 +++
- .../WKWebView/glib/TestBackForwardList.cpp    |   5 +
- .../WKWebView/glib/TestCookieManager.cpp      |   9 +
- .../WebKit/WKWebView/glib/TestDownloads.cpp   |  13 +
- .../WKWebView/glib/TestLoaderClient.cpp       |   5 +
- .../glib/TestNetworkProcessMemoryPressure.cpp |   5 +
- .../WebKit/WKWebView/glib/TestResources.cpp   |  21 ++
- .../Tests/WebKit/WKWebView/glib/TestSSL.cpp   |  17 ++
- .../glib/TestWebKitFaviconDatabase.cpp        |   5 +
- .../WKWebView/glib/TestWebKitPolicyClient.cpp |   5 +
- .../WKWebView/glib/TestWebKitSettings.cpp     |   5 +
- .../glib/TestWebKitUserContentManager.cpp     |   5 +
- .../WKWebView/glib/TestWebKitWebContext.cpp   |  34 +++
- .../WKWebView/glib/TestWebKitWebView.cpp      |   5 +
- .../WebKit/WKWebView/glib/TestWebKitWebXR.cpp |   4 +
- .../WebKit/WKWebView/glib/TestWebsiteData.cpp |  11 +
- .../WebKit/WKWebView/gtk/TestContextMenu.cpp  |   9 +
- Tools/TestWebKitAPI/glib/CMakeLists.txt       |   4 +-
- .../glib/WebKitGLib/WebKitTestServer.cpp      |   6 +
- .../glib/WebKitGLib/WebKitTestServer.h        |   4 +
- 53 files changed, 1147 insertions(+), 118 deletions(-)
- create mode 100644 Source/WebCore/platform/network/soup/SoupVersioning.h
- create mode 100644 Source/cmake/FindLibSoup.cmake
- delete mode 100644 Source/cmake/FindSoup3.cmake
+ Source/WTF/wtf/Platform.h                          |    4 
+ Source/WTF/wtf/PlatformEnableGlib.h                |    4 
+ Source/WebCore/platform/Soup.cmake                 |    9 +
+ .../network/soup/AuthenticationChallenge.h         |    6 
+ .../network/soup/AuthenticationChallengeSoup.cpp   |   14 +
+ .../WebCore/platform/network/soup/CookieSoup.cpp   |   32 ++
+ .../WebCore/platform/network/soup/GUniquePtrSoup.h |    9 +
+ .../network/soup/NetworkStorageSessionSoup.cpp     |   30 ++
+ .../platform/network/soup/ResourceErrorSoup.cpp    |   17 +
+ .../platform/network/soup/ResourceRequest.h        |    4 
+ .../platform/network/soup/ResourceRequestSoup.cpp  |   59 ++++-
+ .../platform/network/soup/ResourceResponseSoup.cpp |    3 
+ .../platform/network/soup/SoupNetworkSession.cpp   |   29 ++
+ .../WebCore/platform/network/soup/SoupVersioning.h |  170 +++++++++++++
+ Source/WebCore/platform/network/soup/URLSoup.cpp   |   32 ++
+ Source/WebCore/platform/network/soup/URLSoup.h     |    5 
+ Source/WebDriver/PlatformGTK.cmake                 |    9 +
+ Source/WebDriver/soup/HTTPServerSoup.cpp           |   41 +++
+ Source/WebDriver/soup/WebSocketServerSoup.cpp      |   26 ++
+ .../NetworkProcess/soup/NetworkDataTaskSoup.cpp    |  260 ++++++++++++++++++++
+ .../NetworkProcess/soup/NetworkDataTaskSoup.h      |   31 ++
+ .../NetworkProcess/soup/NetworkSessionSoup.cpp     |   26 ++
+ .../NetworkProcess/soup/WebSocketTaskSoup.cpp      |   31 ++
+ Source/WebKit/PlatformGTK.cmake                    |    5 
+ .../Inspector/glib/RemoteInspectorHTTPServer.cpp   |   32 ++
+ .../gtk/webkitgtk-web-process-extension.pc.in      |    2 
+ Source/WebKit/gtk/webkitgtk.pc.in                  |    2 
+ Source/cmake/FindLibSoup.cmake                     |   67 +++++
+ Source/cmake/FindSoup3.cmake                       |  100 --------
+ Source/cmake/OptionsGTK.cmake                      |   31 ++
+ Source/cmake/WebKitFeatures.cmake                  |    1 
+ Tools/MiniBrowser/gtk/CMakeLists.txt               |    7 +
+ Tools/TestWebKitAPI/PlatformGTK.cmake              |    2 
+ .../WebKit/WKWebView/glib/TestAuthentication.cpp   |   45 +++
+ .../WebKit/WKWebView/glib/TestBackForwardList.cpp  |    5 
+ .../WebKit/WKWebView/glib/TestCookieManager.cpp    |    9 +
+ .../Tests/WebKit/WKWebView/glib/TestDownloads.cpp  |   13 +
+ .../WebKit/WKWebView/glib/TestLoaderClient.cpp     |    5 
+ .../glib/TestNetworkProcessMemoryPressure.cpp      |    5 
+ .../Tests/WebKit/WKWebView/glib/TestResources.cpp  |   21 ++
+ .../Tests/WebKit/WKWebView/glib/TestSSL.cpp        |   17 +
+ .../WKWebView/glib/TestWebKitFaviconDatabase.cpp   |    5 
+ .../WKWebView/glib/TestWebKitPolicyClient.cpp      |    5 
+ .../WebKit/WKWebView/glib/TestWebKitSettings.cpp   |    5 
+ .../glib/TestWebKitUserContentManager.cpp          |    5 
+ .../WebKit/WKWebView/glib/TestWebKitWebContext.cpp |   34 +++
+ .../WebKit/WKWebView/glib/TestWebKitWebView.cpp    |    5 
+ .../WebKit/WKWebView/glib/TestWebKitWebXR.cpp      |    4 
+ .../WebKit/WKWebView/glib/TestWebsiteData.cpp      |   11 +
+ .../Tests/WebKit/WKWebView/gtk/TestContextMenu.cpp |    9 +
+ Tools/TestWebKitAPI/glib/CMakeLists.txt            |    4 
+ .../glib/WebKitGLib/WebKitTestServer.cpp           |    6 
+ .../glib/WebKitGLib/WebKitTestServer.h             |    4 
+ 53 files changed, 1198 insertions(+), 119 deletions(-)
 
 diff --git a/Source/WTF/wtf/Platform.h b/Source/WTF/wtf/Platform.h
 index 57a1b5126290..2ac1c519ed9a 100644
@@ -439,10 +436,10 @@ index 5cfd53afbbec..82a19f07636d 100644
      void doUpdatePlatformRequest() { }
      void doUpdateResourceRequest() { }
 diff --git a/Source/WebCore/platform/network/soup/ResourceRequestSoup.cpp b/Source/WebCore/platform/network/soup/ResourceRequestSoup.cpp
-index a30c562ac6fa..cff014c860f8 100644
+index 598daaa9..125a7b65 100644
 --- a/Source/WebCore/platform/network/soup/ResourceRequestSoup.cpp
 +++ b/Source/WebCore/platform/network/soup/ResourceRequestSoup.cpp
-@@ -29,6 +29,7 @@
+@@ -30,6 +30,7 @@
  #include "MIMETypeRegistry.h"
  #include "RegistrableDomain.h"
  #include "SharedBuffer.h"
@@ -450,15 +447,44 @@ index a30c562ac6fa..cff014c860f8 100644
  #include "URLSoup.h"
  #include "WebKitFormDataInputStream.h"
  #include <wtf/text/CString.h>
-@@ -75,6 +76,7 @@ GRefPtr<SoupMessage> ResourceRequest::createSoupMessage(BlobRegistryImpl& blobRe
-             soup_message_set_first_party(soupMessage.get(), firstParty.get());
+@@ -55,7 +56,11 @@ static inline SoupMessagePriority toSoupMessagePriority(ResourceLoadPriority pri
+     RELEASE_ASSERT_NOT_REACHED();
+ }
+ 
++#if USE(SOUP2)
++static GUniquePtr<SoupURI> soupFirstPartyForCookies(const URL& firstPartyForCookies)
++#else
+ static GRefPtr<GUri> soupFirstPartyForCookies(const URL& firstPartyForCookies)
++#endif
+ {
+     if (firstPartyForCookies.isEmpty())
+         return nullptr;
+@@ -69,7 +74,12 @@ static GRefPtr<GUri> soupFirstPartyForCookies(const URL& firstPartyForCookies)
+             return urlToSoupURI(originURL);
      }
+ 
++#if USE(SOUP2)
++    // libsoup2 never set a first party for non-HTTP origins.
++    return nullptr;
++#else
+     return adoptGRef(g_uri_build(G_URI_FLAGS_NONE, firstPartyForCookies.protocol().utf8().data(), nullptr, nullptr, -1, "", nullptr, nullptr));
++#endif
+ }
+ 
+ GRefPtr<SoupMessage> ResourceRequest::createSoupMessage(BlobRegistryImpl& blobRegistry) const
+@@ -88,9 +98,10 @@ GRefPtr<SoupMessage> ResourceRequest::createSoupMessage(BlobRegistryImpl& blobRe
+ 
+     updateSoupMessageHeaders(soup_message_get_request_headers(soupMessage.get()));
+ 
+-    if (GRefPtr firstParty = soupFirstPartyForCookies(firstPartyForCookies()))
++    if (auto firstParty = soupFirstPartyForCookies(firstPartyForCookies()))
+         soup_message_set_first_party(soupMessage.get(), firstParty.get());
  
 +#if SOUP_CHECK_VERSION(2, 69, 90)
      if (!isSameSiteUnspecified()) {
          if (isSameSite()) {
              auto siteForCookies = urlToSoupURI(m_requestData.m_url);
-@@ -82,6 +84,7 @@ GRefPtr<SoupMessage> ResourceRequest::createSoupMessage(BlobRegistryImpl& blobRe
+@@ -98,6 +109,7 @@ GRefPtr<SoupMessage> ResourceRequest::createSoupMessage(BlobRegistryImpl& blobRe
          }
          soup_message_set_is_top_level_navigation(soupMessage.get(), isTopSite());
      }
@@ -466,7 +492,7 @@ index a30c562ac6fa..cff014c860f8 100644
  
      if (!acceptEncoding())
          soup_message_disable_feature(soupMessage.get(), SOUP_TYPE_CONTENT_DECODER);
-@@ -103,8 +106,12 @@ void ResourceRequest::updateSoupMessageBody(SoupMessage* soupMessage, BlobRegist
+@@ -119,8 +131,12 @@ void ResourceRequest::updateSoupMessageBody(SoupMessage* soupMessage, BlobRegist
      auto& elements = formData->elements();
      if (elements.size() == 1 && !formData->alwaysStream()) {
          if (auto* vector = std::get_if<Vector<uint8_t>>(&elements[0].data)) {
@@ -479,7 +505,7 @@ index a30c562ac6fa..cff014c860f8 100644
              return;
          }
      }
-@@ -122,7 +129,19 @@ void ResourceRequest::updateSoupMessageBody(SoupMessage* soupMessage, BlobRegist
+@@ -138,7 +154,19 @@ void ResourceRequest::updateSoupMessageBody(SoupMessage* soupMessage, BlobRegist
          return;
  
      GRefPtr<GInputStream> stream = webkitFormDataInputStreamNew(WTF::move(resolvedFormData));
@@ -499,7 +525,7 @@ index a30c562ac6fa..cff014c860f8 100644
  }
  
  GRefPtr<GInputStream> ResourceRequest::createBodyStream() const
-@@ -168,10 +187,39 @@ unsigned initializeMaximumHTTPConnectionCountPerHost()
+@@ -184,10 +212,39 @@ unsigned initializeMaximumHTTPConnectionCountPerHost()
      return 10000;
  }
  
@@ -674,10 +700,10 @@ index 2e65bfbcf862..e958f8dca42d 100644
  static inline bool stringIsNumeric(const std::string_view& str)
 diff --git a/Source/WebCore/platform/network/soup/SoupVersioning.h b/Source/WebCore/platform/network/soup/SoupVersioning.h
 new file mode 100644
-index 000000000000..32ce3acaf5f9
+index 00000000..268fa4a7
 --- /dev/null
 +++ b/Source/WebCore/platform/network/soup/SoupVersioning.h
-@@ -0,0 +1,169 @@
+@@ -0,0 +1,170 @@
 +/*
 + * Copyright (C) 2021 Igalia S.L.
 + *
@@ -828,9 +854,10 @@ index 000000000000..32ce3acaf5f9
 +static inline GProxyResolver*
 +soup_session_get_proxy_resolver(SoupSession* session)
 +{
-+    GProxyResolver* resolver;
++    GProxyResolver* resolver = nullptr;
 +    g_object_get(session, "proxy-resolver", &resolver, nullptr);
-+    g_object_unref(resolver);
++    if (resolver)
++        g_object_unref(resolver);
 +    return resolver;
 +}
 +
@@ -1809,7 +1836,7 @@ index 597173a0617c..7a4eccf31a93 100644
 +#endif
      }
  
-     bool shouldBlockCookies = protect(networkStorageSession())->shouldBlockCookies(request, frameID, pageID, networkProcess().shouldRelaxThirdPartyCookieBlockingForPage(webPageProxyID), WebCore::IsKnownCrossSiteTracker::No);
+     bool shouldBlockCookies = (isTrackingPreventionEnabled() && RegistrableDomain(request.firstPartyForCookies()).isEmpty())
 diff --git a/Source/WebKit/NetworkProcess/soup/WebSocketTaskSoup.cpp b/Source/WebKit/NetworkProcess/soup/WebSocketTaskSoup.cpp
 index a06ddeb201d1..403cf58eeb35 100644
 --- a/Source/WebKit/NetworkProcess/soup/WebSocketTaskSoup.cpp
@@ -2322,8 +2349,8 @@ index 2af9733f35ad..115fec9a709b 100644
 +    CALCULATE_LIBRARY_VERSIONS_FROM_LIBTOOL_TRIPLE(WEBKIT 112 0 75)
 +    CALCULATE_LIBRARY_VERSIONS_FROM_LIBTOOL_TRIPLE(JAVASCRIPTCORE 47 0 29)
 +elseif (WEBKITGTK_API_VERSION VERSION_EQUAL "4.1")
-     CALCULATE_LIBRARY_VERSIONS_FROM_LIBTOOL_TRIPLE(WEBKIT 24 6 24)
-     CALCULATE_LIBRARY_VERSIONS_FROM_LIBTOOL_TRIPLE(JAVASCRIPTCORE 11 10 11)
+     CALCULATE_LIBRARY_VERSIONS_FROM_LIBTOOL_TRIPLE(WEBKIT 24 7 24)
+     CALCULATE_LIBRARY_VERSIONS_FROM_LIBTOOL_TRIPLE(JAVASCRIPTCORE 11 11 11)
  elseif (WEBKITGTK_API_VERSION VERSION_EQUAL "6.0")
 diff --git a/Source/cmake/WebKitFeatures.cmake b/Source/cmake/WebKitFeatures.cmake
 index 2af17273af99..44f1f069e288 100644
