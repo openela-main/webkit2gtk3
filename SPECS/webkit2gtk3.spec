@@ -19,11 +19,11 @@
 %endif
 
 # ANGLE/Skia source tarballs: see tools/README.md
-%global angle_commit 1f6526a566c2
-%global skia_commit 3279352fdf1f
+%global angle_commit 2ec7b6db14f2
+%global skia_commit 0426edc17189
 
 Name:           webkit2gtk3
-Version:        2.54.3
+Version:        2.54.4
 Release:        1%{?dist}
 Summary:        GTK Web content engine library
 
@@ -39,8 +39,17 @@ Source3:        angle-%{angle_commit}-%{version}.tar.xz
 Source4:        skia-%{skia_commit}-%{version}.tar.xz
 
 Patch:          skia-s390x.patch
+# xxhash moved into src/ in M158; WebKit's ANGLE CMakeLists.txt still names the
+# old directory, so src/common/hash_utils.h cannot find xxhash.h. Not
+# upstreamed yet; drop once WebKit fixes its copy.
+Patch:          angle-xxhash-include.patch
 # files moved within Skia in M157
 Patch:          skia-executors.patch
+# Skia M158 reworked the global SkContext/SkRecorder and WebKit's source list
+# still predates it, so the implementation files are missing and the shared
+# library fails to link. Kept as a patch because WebKit re-syncs that file on
+# every bump; not upstreamed yet, drop once WebKit lists them.
+Patch:          skia-context-sources.patch
 # https://redhat.atlassian.net/browse/RHEL-290869
 # not upstreamed
 Patch:          jsglobalobject-exception.patch
@@ -62,7 +71,6 @@ Patch:          evolution-sandbox-warning.patch
 ## Upstream patches to remove, hopefully after next update
 ##
 
-Patch:          webkitgtk-2_54_3-buildfix.patch
 
 BuildRequires:  bison
 BuildRequires:  bubblewrap
@@ -302,7 +310,7 @@ export NINJA_STATUS="[%f/%t][%e] "
 # Finally, copy over and rename various files for %%license inclusion
 %add_to_license_files Source/JavaScriptCore/COPYING.LIB
 %add_to_license_files Source/ThirdParty/ANGLE/LICENSE
-%add_to_license_files Source/ThirdParty/ANGLE/src/third_party/libXNVCtrl/LICENSE
+%add_to_license_files Source/ThirdParty/ANGLE/src/third_party/libxnvctrl/LICENSE
 %add_to_license_files Source/WebCore/LICENSE-APPLE
 %add_to_license_files Source/WebCore/LICENSE-LGPL-2
 %add_to_license_files Source/WebCore/LICENSE-LGPL-2.1
@@ -357,6 +365,11 @@ export NINJA_STATUS="[%f/%t][%e] "
 %{_datadir}/gir-1.0/JavaScriptCore-4.0.gir
 
 %changelog
+* Fri Dec 11 2026 Tomas Popela <tpopela@redhat.com> - 2.54.4-1
+- Update to 2.54.4
+- Update bundled ANGLE to 2ec7b6db14f2 and Skia to 0426edc17189, both from
+  Chromium's M159 milestone.
+
 * Thu Nov 19 2026 Tomas Popela <tpopela@redhat.com> - 2.54.3-1
 - Update to 2.54.3
 - Update bundled ANGLE to 1f6526a566c2 and Skia to 3279352fdf1f, both from

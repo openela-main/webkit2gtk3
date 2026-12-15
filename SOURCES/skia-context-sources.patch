@@ -1,0 +1,46 @@
+--- a/Source/ThirdParty/skia/CMakeLists.txt
++++ b/Source/ThirdParty/skia/CMakeLists.txt
+@@ -19,6 +19,18 @@
+ # The rest may be added later as-needed with target_sources().
+ #
+ add_library(Skia STATIC
++    # Skia's global SkContext (SkGraphics::Init() ->
++    # SkContexts::GetGlobalSkContext()), the SkRecorder base class used by
++    # SkGaneshRecorder, its skcpu::Recorder backend, and SkSharedState are
++    # newer than WebKit's source list, so add the files that implement them;
++    # they are compiled unconditionally upstream.
++    src/capture/SkCapture.cpp
++    src/capture/SkCaptureCanvas.cpp
++    src/capture/SkCaptureManager.cpp
++    src/core/RasterContext.cpp
++    src/core/SkContext.cpp
++    src/core/SkRecorder.cpp
++
+     src/codec/SkCodec.cpp
+     src/codec/SkCodecColorProfile.cpp
+     src/codec/SkCodecImageGenerator.cpp
+@@ -118,6 +130,7 @@
+     src/core/SkEdgeBuilder.cpp
+     src/core/SkEdgeClipper.cpp
+     src/core/SkExecutor.cpp
++    src/core/SkExecutors.cpp
+     src/core/SkFlattenable.cpp
+     src/core/SkFloatingPoint.cpp
+     src/core/SkFont.cpp
+@@ -230,6 +243,7 @@
+     src/core/SkScan_Path.cpp
+     src/core/SkSemaphore.cpp
+     src/core/SkSharedMutex.cpp
++    src/core/SkSharedState.cpp
+     src/core/SkSpecialImage.cpp
+     src/core/SkSpinlock.cpp
+     src/core/SkSpriteBlitter_ARGB32.cpp
+@@ -270,6 +284,8 @@
+     src/core/SkYUVMath.cpp
+     src/core/SkYUVPlanesCache.cpp
+ 
++    src/cpu/Recorder.cpp
++
+     src/gpu/Blend.cpp
+     src/gpu/BlendFormula.cpp
+     src/gpu/BlurUtils.cpp
